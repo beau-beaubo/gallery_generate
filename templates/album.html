@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ album }} · Personal Gallery{% endblock %}
+{% block header_title %}Album: {{ album }}{% endblock %}
+{% block header_subtitle %}Upload multiple images and browse AI captions.{% endblock %}
+
+{% block head %}
+<script>
+  async function loadCaptions() {
+    const cards = document.querySelectorAll('[data-album][data-file]');
+    for (const el of cards) {
+      const album = el.getAttribute('data-album');
+      const file = el.getAttribute('data-file');
+      const target = el.querySelector('[data-caption]');
+      if (!target) continue;
+
+      target.textContent = 'Loading caption…';
+      try {
+        const resp = await fetch(`/api/caption/${encodeURIComponent(album)}/${encodeURIComponent(file)}`);
+        const data = await resp.json();
+        if (!resp.ok) {
+          target.textContent = data && data.error ? data.error : 'Caption unavailable';
+        } else {
+          target.textContent = data.caption || '(empty)';
+        }
+      } catch (e) {
+        target.textContent = 'Caption unavailable';
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', loadCaptions);
+</script>
+{% endblock %}
+
+{% block content %}
+  <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+    <a class="btn" href="{{ url_for('index') }}">← Back to Albums</a>
+  </div>
+
+  <div class="card">
+    <form class="row" method="post" action="{{ url_for('upload_images', album=album) }}" enctype="multipart/form-data">
+      <input class="input" type="file" name="files" accept="image/*" multiple required />
+      <button class="btn" type="submit">Upload Images</button>
+    </form>
+    <p class="muted" style="margin: 10px 0 0;">Captions require <code>HF_API_TOKEN</code> in your environment.</p>
+  </div>
+
+  <h2 style="margin: 18px 0 8px; font-weight: 500;">Images</h2>
+  {% if images %}
+    <div class="grid">
+      {% for img in images %}
+        <div class="card" data-album="{{ album }}" data-file="{{ img }}">
+          <img class="img" src="{{ url_for('uploaded_file', album=album, filename=img) }}" alt="{{ img }}" loading="lazy" />
+          <div class="caption" data-caption></div>
+          <div class="muted" style="margin-top: 8px; font-size: 0.9em; word-break: break-word;">{{ img }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No images yet. Upload a few above.</p>
+  {% endif %}
+{% endblock %}

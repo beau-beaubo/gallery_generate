@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Albums · Personal Gallery{% endblock %}
+{% block header_title %}Personal Gallery{% endblock %}
+{% block header_subtitle %}Create albums, upload multiple images, and browse them.{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <form class="row" method="post" action="{{ url_for('create_album') }}">
+      <input class="input" type="text" name="album" placeholder="New album name" maxlength="64" required />
+      <button class="btn" type="submit">Create Album</button>
+    </form>
+    <p class="muted" style="margin: 10px 0 0;">Album names are converted to a safe URL form.</p>
+  </div>
+
+  <h2 style="margin: 18px 0 8px; font-weight: 500;">Albums</h2>
+  {% if albums %}
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+      {% for a in albums %}
+        <div class="card">
+          <div style="font-size: 1.05em; font-weight: 600;">{{ a }}</div>
+          <div class="muted" style="margin: 6px 0 12px;">Open and upload images</div>
+          <a class="btn" href="{{ url_for('view_album', album=a) }}">Open Album</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No albums yet. Create one above.</p>
+  {% endif %}
+{% endblock %}
